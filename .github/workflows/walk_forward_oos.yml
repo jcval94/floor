@@ -1,5 +1,6 @@
 name: walk_forward_oos
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
   workflow_dispatch:
     inputs:
@@ -19,10 +20,6 @@ on:
         description: "Yahoo daily history used to rebuild the modelable dataset"
         required: true
         default: "3y"
-  push:
-    branches: [main]
-    paths:
-      - walk_forward_request.json
 
 permissions:
   contents: write

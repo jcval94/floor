@@ -1,32 +1,8 @@
 name: robust_range_v3
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
   workflow_dispatch:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/robust_range_v3.yml"
-      - "pyproject.toml"
-      - "src/features/**"
-      - "src/models/**"
-      - "src/contracts/model_contract.py"
-      - "config/model_contracts.json"
-      - "src/forecasting/parity_models.py"
-      - "tests/test_robust_range_v3.py"
-      - "tests/test_classic_champion_gate.py"
-      - "tests/test_p0_contracts.py"
-  push:
-    branches:
-      - feat/differential-range-v3
-    paths:
-      - ".github/workflows/robust_range_v3.yml"
-      - "pyproject.toml"
-      - "src/features/**"
-      - "src/models/**"
-      - "src/forecasting/parity_models.py"
-      - "tests/test_robust_range_v3.py"
-      - "tests/test_classic_champion_gate.py"
 
 permissions:
   contents: read

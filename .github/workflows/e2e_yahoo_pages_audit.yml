@@ -1,19 +1,7 @@
 name: e2e-yahoo-pages-audit
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'src/**'
-      - 'config/**'
-      - 'site/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - '.github/workflows/e2e_yahoo_pages_audit.yml'
-  schedule:
-    - cron: '17 16 * * 0'
   workflow_dispatch:
 
 permissions:

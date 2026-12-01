@@ -1,5 +1,7 @@
 # FLOOR
 
+> **Modo investigación bajo demanda (30-nov-2026).** La operación automática de mercado, Strategy League, reentrenamientos, publicación y auditorías recurrentes queda pausada cuando se fusione el cambio documentado en [la decisión de pausa](docs/operations_pause_2026-11-30.md). Solo CI conserva disparadores automáticos de este repositorio. Los demás workflows se conservan para ejecución manual deliberada; la liga v11 y los datos históricos no se reinician ni se reescriben. El último dashboard desplegado no representa datos vigentes. La arquitectura y las capacidades descritas abajo son históricas o bajo demanda, no una promesa de operación continua.
+
 FLOOR es un sistema reproducible de **forecasting probabilístico de pisos y techos para acciones**, con operación automatizada principalmente mediante GitHub Actions. Combina datos de Yahoo Finance, SQLite operacional, modelos champion versionados, estado durable en GitHub Releases, backtesting/replay, una Strategy League prospectiva y un dashboard estático auditado en GitHub Pages.
 
 El objetivo del repo no es convertir un rango pronosticado en una recomendación de inversión. FLOOR separa explícitamente:
@@ -13,14 +15,14 @@ El objetivo del repo no es convertir un rango pronosticado en una recomendación
 
 | Componente | Estado |
 | --- | --- |
-| Forecast D1 / W1 / Q1 | Activo con champions gobernados |
-| Floor + timing 3M | Activo mediante champions de value/timing |
+| Forecast D1 / W1 / Q1 | Bajo demanda, champions preservados |
+| Floor + timing 3M | Bajo demanda, champions preservados |
 | Calibración de riesgo | Joint conformal con tuning temporal |
-| Strategy League | **shadow-paper**, epoch v9 |
+| Strategy League | **shadow-paper**, epoch v11; operación automática pausada |
 | PAPER operacional | Deshabilitado |
 | LIVE trading | Deshabilitado |
 | Promoción automática de estrategias | Deshabilitada |
-| GitHub Pages | Build auditado desde `site/` |
+| GitHub Pages | Publicación manual; último despliegue histórico |
 | Runtime durable | GitHub Releases, no Git |
 | SQLite | Cache/índice operacional, reconstruible |
 
@@ -40,7 +42,7 @@ Yahoo Finance
   -> ledgers de predictions/signals + SQLite cache
   -> runtime-state-v1
   -> EOD reconciliation
-  -> Strategy League v9 (prospective shadow-paper)
+  -> Strategy League v11 (prospective shadow-paper, paused)
   -> strategy-live-base-v1 / strategy-live-v1
   -> audited Pages build
        + runtime-state-v1

@@ -1,31 +1,7 @@
 name: pages
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
-  workflow_run:
-    workflows: ["retrain_execute", "retrain_assessment", "strategy_league_bootstrap", "monitoring", "capital_challenger_tournament", "walk_forward_oos", "strategy_live", "intraday_engine"]
-    types: [completed]
-    branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/pages.yml'
-      - '.github/workflows/strategy_live.yml'
-      - 'scripts/runtime_state.sh'
-      - 'scripts/checkpoint_state.sh'
-      - 'scripts/strategy_live_state.sh'
-      - 'scripts/monitoring_state.sh'
-      - 'scripts/research_state.sh'
-      - 'site/**'
-      - 'src/utils/pages_build.py'
-      - 'src/utils/pages_publish.py'
-      - 'src/utils/pages_security.py'
-      - 'src/league/publish_site.py'
-      - 'src/league/live_snapshot.py'
-      - 'src/league/experiment_observation.py'
-      - 'config/universe.yaml'
-      - 'config/strategy_league.json'
-      - 'config/strategy_league_epochs.json'
-      - 'data/training/models/**'
   workflow_dispatch:
 
 permissions:

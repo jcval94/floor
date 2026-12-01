@@ -7,7 +7,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_pages_republishes_after_evidence_backed_state_updates() -> None:
+def test_pages_preserves_evidence_backed_manual_publication() -> None:
     pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(
         encoding="utf-8"
     )
@@ -15,8 +15,7 @@ def test_pages_republishes_after_evidence_backed_state_updates() -> None:
         encoding="utf-8"
     )
 
-    workflow_run_header = pages.split("push:", 1)[0]
-    assert '"eod"' not in workflow_run_header
+    assert "  workflow_run:" not in pages.split("permissions:", 1)[0]
     assert 'gh workflow run pages.yml --repo "${GITHUB_REPOSITORY}" --ref main' in eod
     assert eod.index("runtime_state.sh publish") < eod.index(
         "gh workflow run pages.yml"
@@ -33,7 +32,7 @@ def test_pages_republishes_after_evidence_backed_state_updates() -> None:
         "capital_challenger_tournament",
         "walk_forward_oos",
     ):
-        assert upstream in workflow_run_header
+        assert upstream in pages
 
     for evidence in (
         "retrain-execute-",
@@ -45,7 +44,7 @@ def test_pages_republishes_after_evidence_backed_state_updates() -> None:
     ):
         assert evidence in pages
 
-    assert "data/training/models/**" in pages
+    assert "  push:" not in pages.split("permissions:", 1)[0]
     assert "bash scripts/research_state.sh restore" in pages
 
 
