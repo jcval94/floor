@@ -5,14 +5,12 @@ def _text(path: str) -> str:
     return Path(path).read_text(encoding="utf-8")
 
 
-def test_scheduled_workflows_use_lightweight_resilient_polling() -> None:
+def test_paused_workflows_preserve_lightweight_runtime_guards() -> None:
     eod = _text(".github/workflows/eod.yml")
     intraday = _text(".github/workflows/intraday_engine.yml")
     monitoring = _text(".github/workflows/monitoring.yml")
     strategy_live = _text(".github/workflows/strategy_live.yml")
 
-    assert 'cron: "7,22,37,52 13-22 * * 1-5"' in intraday
-    assert 'cron: "22,52 13-22 * * 1-5"' not in intraday
     assert "--tolerance-minutes 180" in intraday
     assert "--decision-only" in intraday
     assert "intraday_heartbeat" in intraday
@@ -27,21 +25,16 @@ def test_scheduled_workflows_use_lightweight_resilient_polling() -> None:
     assert "--checkpoint-at" in intraday
     assert "--required-market-session" in intraday
 
-    assert 'cron: "7,37 20-23 * * 1-5"' in eod
-    assert 'cron: "22,52 20-23 * * 1-5"' not in eod
     assert "--tolerance-minutes 360" in eod
     assert "checkpoint_state.sh restore" in eod
     assert "validate-context" in eod
     assert "eod_preclose_base.json" in eod
     assert "Finalize shadow portfolio from authoritative pre-EOD base" in eod
 
-    assert 'cron: "5,35 13-22 * * 1-5"' in strategy_live
     assert "previous_market_session" in strategy_live
     assert "official_state_hash" in strategy_live
     assert "runtime_state.sh restore" in strategy_live
 
-    assert 'cron: "11 14-18 * * 1-5"' in monitoring
-    assert 'cron: "11 19-23 * * 1-5"' in monitoring
     assert "intraday-audit-" in monitoring
     assert "eod-audit-" in monitoring
     assert "completed_without_runtime_evidence" in monitoring
@@ -72,7 +65,7 @@ def test_bootstrap_requires_explicit_confirmed_genesis_request() -> None:
 
     assert "workflow_dispatch:" in workflow
     assert "confirm_league_id:" in workflow
-    assert "push:" in workflow
+    assert "  push:" not in workflow.split("permissions:", 1)[0]
     assert "config/strategy_league_genesis_request.json" in workflow
     assert "Resolve and confirm explicit league genesis" in workflow
     assert "BOOTSTRAP_CLEAN_GENESIS" in workflow
@@ -84,11 +77,8 @@ def test_pages_publish_only_after_authorized_upstream_evidence() -> None:
     pages = _text(".github/workflows/pages.yml")
     eod = _text(".github/workflows/eod.yml")
 
-    # EOD owns its publication handoff explicitly after durable state is
-    # published. Other evidence producers still use evidence-gated
-    # workflow_run triggers.
-    workflow_run_header = pages.split("push:", 1)[0]
-    assert '"eod"' not in workflow_run_header
+    # Keep the guarded manual recovery handoff, without autonomous fanout.
+    assert "  workflow_run:" not in pages.split("permissions:", 1)[0]
     assert "runtime_state.sh publish" in eod
     assert "checkpoint_state.sh publish" in eod
     assert 'gh workflow run pages.yml --repo "${GITHUB_REPOSITORY}" --ref main' in eod
@@ -103,7 +93,7 @@ def test_pages_publish_only_after_authorized_upstream_evidence() -> None:
         "strategy_live",
         "intraday_engine",
     ):
-        assert upstream in workflow_run_header
+        assert upstream in pages
 
     for evidence in (
         "retrain-execute-",
@@ -128,11 +118,12 @@ def test_pages_publish_only_after_authorized_upstream_evidence() -> None:
     assert "operational_paper_gateway_used" in pages
 
 
-def test_retrain_assessment_invalidates_on_model_code_changes() -> None:
+def test_retrain_assessment_requires_manual_execution() -> None:
     workflow = _text(".github/workflows/retrain_assessment.yml")
-
-    assert "- 'src/models/**'" in workflow
-    assert "retrain_assessment_request.json" in workflow
+    header = workflow.split("permissions:", 1)[0]
+    assert "  workflow_dispatch:" in header
+    assert "  push:" not in header
+    assert "  schedule:" not in header
 
 
 def test_pages_waits_for_uploaded_artifact_index_before_deploying() -> None:

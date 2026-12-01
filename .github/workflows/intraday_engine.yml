@@ -1,12 +1,7 @@
 name: intraday_engine
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
-  schedule:
-    # Half-hour polling is sufficient because the checkpoint guard tolerates
-    # scheduler delay and restores only lightweight marker state before gating.
-    # Four wake opportunities/hour compensate for GitHub schedule jitter. The
-    # guard still admits only one nominal 30-minute heartbeat or official checkpoint.
-    - cron: "7,22,37,52 13-22 * * 1-5"
   workflow_dispatch:
     inputs:
       force_run:

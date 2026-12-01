@@ -1,23 +1,8 @@
 name: retrain_assessment
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
-  schedule:
-    - cron: "0 12 1,15 * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'retrain_assessment_request.json'
-      - '.github/workflows/retrain_assessment.yml'
-      - 'config/retraining.yaml'
-      - 'src/floor/training/review.py'
-      - 'src/floor/training/run_retrain_assessment.py'
-      - 'src/floor/training/governance.py'
-      - 'src/monitoring/drift_detection.py'
-      - 'src/monitoring/run_retrain_assessment.py'
-      - 'src/models/**'
-      - 'src/features/**'
-      - 'data/training/models/*.json'
 
 permissions:
   contents: write

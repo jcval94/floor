@@ -1,11 +1,13 @@
 name: runtime_checkpoint_repair
 
+# Research-only pause: no automatic triggers; see docs/operations_pause_2026-11-30.md.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "config/runtime_checkpoint_repair_request.json"
   workflow_dispatch:
+    inputs:
+      confirm_legacy_run:
+        description: 'Explicitly authorize legacy operation: type RESUME_LEGACY'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -17,7 +19,7 @@ concurrency:
 
 jobs:
   repair:
-    if: github.ref_name == 'main'
+    if: (github.ref_name == 'main') && inputs.confirm_legacy_run == 'RESUME_LEGACY'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
